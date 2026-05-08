@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nifty Alerts</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 340px;
+      min-height: 400px;
+      background: #0a0e1a;
+      color: #e8eaf0;
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0d1f3c, #0a2a1f);
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #1a3a5c;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 80px; height: 80px;
+      background: radial-gradient(circle, rgba(0,255,136,0.15), transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #00ff88, #00ccff);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .logo-text span { color: #00ff88; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #00ff88;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .price-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-label {
+      font-size: 10px;
+      color: #4a6080;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .price-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #00ff88;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: -0.5px;
+    }
+
+    .last-checked {
+      font-size: 10px;
+      color: #2a4060;
+      font-family: 'Space Mono', monospace;
+      margin-top: 4px;
+    }
+
+    .strategies-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      background: #080c16;
+      border-bottom: 1px solid #111827;
+    }
+
+    .strat-tag {
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .strat-tag.active { background: rgba(0,255,136,0.12); color: #00ff88; border: 1px solid rgba(0,255,136,0.3); }
+    .strat-tag.inactive { background: rgba(255,255,255,0.04); color: #3a5070; border: 1px solid #1a2a3a; }
+
+    .section-title {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2a4060;
+      padding: 12px 18px 6px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .alerts-list {
+      padding: 0 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .alerts-list::-webkit-scrollbar { width: 3px; }
+    .alerts-list::-webkit-scrollbar-track { background: #080c16; }
+    .alerts-list::-webkit-scrollbar-thumb { background: #1a3a5c; border-radius: 2px; }
+
+    .alert-card {
+      background: #0d1525;
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid;
+      position: relative;
+    }
+
+    .alert-card.buy { border-color: #00ff88; }
+    .alert-card.sell { border-color: #ff4466; }
+
+    .alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .alert-signal {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .alert-signal.buy { color: #00ff88; }
+    .alert-signal.sell { color: #ff4466; }
+
+    .alert-strategy {
+      font-size: 9px;
+      color: #4a6080;
+      background: #111827;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .alert-time {
+      font-size: 9px;
+      color: #2a4060;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .alert-reason {
+      font-size: 11px;
+      color: #8898aa;
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    .alert-price {
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      color: #4a6080;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #2a4060;
+    }
+
+    .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+    .empty-state p { font-size: 12px; line-height: 1.6; }
+
+    .refresh-btn {
+      display: block;
+      width: calc(100% - 24px);
+      margin: 0 12px 12px;
+      padding: 10px;
+      background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,204,255,0.1));
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 8px;
+      color: #00ff88;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .refresh-btn:hover {
+      background: linear-gradient(135deg, rgba(0,255,136,0.2), rgba(0,204,255,0.2));
+      border-color: rgba(0,255,136,0.5);
+    }
+
+    .clear-btn {
+      display: block;
+      width: calc(100% - 24px);
+      margin: 0 12px 12px;
+      padding: 8px;
+      background: transparent;
+      border: 1px solid #1a2a3a;
+      border-radius: 8px;
+      color: #2a4060;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .clear-btn:hover { border-color: #ff4466; color: #ff4466; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">📈</div>
+        <div class="logo-text">NIFTY <span>ALERTS</span></div>
+      </div>
+      <div class="status-dot" id="statusDot"></div>
+    </div>
+    <div class="price-row">
+      <span class="price-label">NIFTY 50</span>
+      <span class="price-value" id="priceValue">---</span>
+    </div>
+    <div class="last-checked" id="lastChecked">Fetching...</div>
+  </div>
+
+  <div class="strategies-bar">
+    <span class="strat-tag active">Supertrend+EMA</span>
+    <span class="strat-tag active">ORB</span>
+    <span class="strat-tag active">VWAP+RSI</span>
+  </div>
+
+  <div class="section-title">Recent Signals</div>
+
+  <div class="alerts-list" id="alertsList">
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <p>No signals yet.<br>Checking every 5 minutes<br>during market hours.</p>
+    </div>
+  </div>
+
+  <button class="refresh-btn" id="refreshBtn">⟳ Check Now</button>
+  <button class="clear-btn" id="clearBtn">Clear All Alerts</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>
